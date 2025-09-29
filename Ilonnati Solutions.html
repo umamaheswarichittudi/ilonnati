@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ilonnati Innovations - AI & IoT Smart Solutions</title>
+    <meta name="description" content="Ilonnati Innovations provides intelligent, IoT-enabled solutions for utility and equipment management, leveraging AI, GIS, and Digital Twin technology.">
+    <script src="https://cdn.jsdelivr.net/npm/react@18.2.0/umd/react.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@18.2.0/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/babel-standalone@6.26.0/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+        }
+        .tab-button.active {
+            @apply text-blue-600 border-b-2 border-blue-600 font-semibold;
+        }
+        .main-tab-content {
+            display: none;
+        }
+        .main-tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .sub-tab-content {
+            display: none;
+        }
+        .sub-tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Main App Component that manages state and renders sections
+       function App() {
+  const [activeMainTab, setActiveMainTab] = React.useState('home');
+  const [activeSolutionTab, setActiveSolutionTab] = React.useState('utility');
+  const [activeUseCasesTab, setActiveUseCasesTab] = React.useState('water');
+
+  // Function to handle smooth scrolling to a section
+  const scrollToSection = (id) => {
+    const element = document.getElementById(id);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  return (
+    <div className="flex flex-col min-h-screen">
+      <NavBar 
+        activeMainTab={activeMainTab} 
+        onTabClick={setActiveMainTab} 
+        activeSolutionTab={activeSolutionTab}
+        onSolutionTabClick={setActiveSolutionTab}
+        activeUseCasesTab={activeUseCasesTab}             
+        onUseCasesTabClick={setActiveUseCasesTab}        
+      />
+
+      <main className="flex-grow container mx-auto px-4 py-8">
+        <section id="home-content" className={`main-tab-content ${activeMainTab === 'home' ? 'active' : ''}`}>
+          <HomePage onExploreClick={setActiveMainTab} scrollToSection={scrollToSection} />
+        </section>
+
+        <section id="solutions-content" className={`main-tab-content ${activeMainTab === 'solutions' ? 'active' : ''}`}>
+          <SolutionsPage 
+            activeSolutionTab={activeSolutionTab} 
+            onSolutionTabClick={setActiveSolutionTab}
+          />
+        </section>
+
+        <section id="use-cases-content" className={`main-tab-content ${activeMainTab === 'use-cases' ? 'active' : ''}`}>
+          <UseCasesPage 
+            activeUseCasesTab={activeUseCasesTab}
+            onUseCasesTabClick={setActiveUseCasesTab}
+          />
+        </section>
+
+        <section id="technologies-content" className={`main-tab-content ${activeMainTab === 'technologies' ? 'active' : ''}`}>
+          <CoreTechnologies />
+        </section>
+
+        <section id="contact-content" className={`main-tab-content ${activeMainTab === 'contact' ? 'active' : ''}`}>
+          <ContactUs />
+        </section>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+       
+function NavBar({ activeMainTab, onTabClick, activeSolutionTab, onSolutionTabClick, activeUseCasesTab, onUseCasesTabClick }) {
+    const [isSolutionsOpen, setIsSolutionsOpen] = React.useState(false);
+    const [isUseCasesOpen, setIsUseCasesOpen] = React.useState(false);
+
+    return (
+        <nav className="bg-white sticky top-0 z-50 shadow-md">
+            <div className="container mx-auto px-4 py-4 flex flex-wrap justify-between items-center">
+                
+                <img 
+              src="assets/ilonnati-inovations-website-logo.png"
+              alt="logo" 
+             className="w-20 h-auto" 
+               />
+
+                {/* Tabs */}
+                <div
+                    role="tablist"
+                    className="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-8 mt-4 md:mt-0"
+                >
+                    {/* Home */}
+                    <button
+                        role="tab"
+                        aria-controls="home-content"
+                        onClick={() => onTabClick("home")}
+                        className={`tab-button text-gray-600 hover:text-blue-600 transition-colors duration-200 py-1 font-medium ${
+                            activeMainTab === "home" ? "active" : ""
+                        }`}
+                    >
+                        Home
+                    </button>
+
+                    {/* Solutions Dropdown */}
+                    <div className="relative">
+                        <button
+                            role="tab"
+                            aria-controls="solutions-content"
+                            onClick={() => {
+                                onTabClick("solutions");
+                                setIsSolutionsOpen(!isSolutionsOpen);
+                                setIsUseCasesOpen(false);
+                            }}
+                            className={`tab-button flex items-center text-gray-600 hover:text-blue-600 transition-colors duration-200 py-1 font-medium ${
+                                activeMainTab === "solutions" ? "active" : ""
+                            }`}
+                        >
+                            Solutions
+                            <svg className="ml-2 h-4 w-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                            </svg>
+                        </button>
+
+                        {isSolutionsOpen && (
+                            <div className="absolute left-0 mt-2 w-72 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20">
+                                <div className="py-2">
+                                    <button
+                                        onClick={() => { onSolutionTabClick("utility"); setIsSolutionsOpen(false); }}
+                                        className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                                    >
+                                        Smart Utility Management
+                                    </button>
+                                    <button
+                                        onClick={() => { onSolutionTabClick("equipment"); setIsSolutionsOpen(false); }}
+                                        className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                                    >
+                                        Smart Site & Equipment Management
+                                    </button>
+                                    <button
+                                        onClick={() => { onSolutionTabClick("environment"); setIsSolutionsOpen(false); }}
+                                        className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+                                    >
+                                        Smart Environment Quality Monitoring
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </div>
+
+                
+<div className="relative">
+  <button
+    role="tab"
+    aria-controls="use-cases-content"
+    onClick={() => {
+      setIsUseCasesOpen(!isUseCasesOpen);
+      setIsSolutionsOpen(false);
+      onTabClick("use-cases");
+    }}
+    className={`tab-button flex items-center text-gray-600 hover:text-blue-600 transition-colors duration-200 py-1 font-medium ${
+      activeMainTab === "use-cases" ? "active" : ""
+    }`}
+  >
+    Use Cases
+    <svg
+      className="ml-2 h-4 w-4"
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+    >
+      <path
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={2}
+        d="M19 9l-7 7-7-7"
+      />
+    </svg>
+  </button>
+
+  {isUseCasesOpen && (
+    <div className="absolute left-0 mt-2 w-72 rounded-lg shadow-lg bg-white ring-1 ring-black ring-opacity-5 z-20">
+      <div className="py-2">
+        <button
+          onClick={() => {
+            onUseCasesTabClick("water");
+            setIsUseCasesOpen(false);
+          }}
+          className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+        >
+          Remote Water Management
+        </button>
+
+        <button
+          onClick={() => {
+            onUseCasesTabClick("cement");
+            setIsUseCasesOpen(false);
+          }}
+          className="block w-full text-left px-4 py-2 text-gray-700 hover:bg-gray-100"
+        >
+          Remote Cement Plant Monitoring
+        </button>
+      </div>
+    </div>
+  )}
+</div>
+                    {/* Technologies (normal button, no dropdown) */}
+                    <button
+                        role="tab"
+                        aria-controls="technologies-content"
+                        onClick={() => onTabClick("technologies")}
+                        className={`tab-button text-gray-600 hover:text-blue-600 transition-colors duration-200 py-1 font-medium ${
+                            activeMainTab === "technologies" ? "active" : ""
+                        }`}
+                    >
+                        Technologies
+                    </button>
+
+                    {/* Contact */}
+                    <button
+                        role="tab"
+                        aria-controls="contact-content"
+                        onClick={() => onTabClick("contact")}
+                        className={`tab-button text-gray-600 hover:text-blue-600 transition-colors duration-200 py-1 font-medium ${
+                            activeMainTab === "contact" ? "active" : ""
+                        }`}
+                    >
+                        Contact
+                    </button>
+                </div>
+            </div>
+        </nav>
+    );
+}
+
+
+
+        // Home Page Content with Hero Banner
+        function HomePage({ onExploreClick, scrollToSection }) {
+            return (
+                <section>
+                 <section 
+  className="relative bg-blue-700 text-white py-16 md:py-24 rounded-3xl text-center mb-12 shadow-lg bg-cover bg-center"
+  style={{ backgroundImage: "url('assets/DeepTech for smart world.jpg')" }}
+>
+  {/* Overlay */}
+  <div className="absolute inset-0 bg-black bg-opacity-60 rounded-3xl"></div>
+
+  <div className="relative z-10">
+    <h2 className="text-4xl md:text-6xl font-extrabold mb-4 leading-tight">
+      DeepTech for a Smarter World
+    </h2>
+    <p className="text-lg md:text-xl font-light mb-8 max-w-3xl mx-auto">
+      Our world and mother earth are much smarter than we are. Before nature starts taking control...
+    </p>
+
+    {/* Exciting Buttons */}
+    <div className="flex flex-col md:flex-row justify-center space-y-4 md:space-y-0 md:space-x-6">
+      <button 
+        className="px-8 py-3 rounded-full text-lg font-semibold shadow-lg bg-gradient-to-r from-cyan-400 to-blue-600 text-white hover:scale-105 hover:shadow-2xl transition-transform duration-300 ease-in-out"
+        onClick={() => {
+          onExploreClick('solutions');
+          setTimeout(() => scrollToSection('utility-management'), 400);
+        }}
+      >
+         Explore Utility Solutions
+      </button>
+
+      <button 
+        className="px-8 py-3 rounded-full text-lg font-semibold shadow-lg bg-gradient-to-r from-purple-500 to-blue-600 text-white hover:scale-105 hover:shadow-2xl transition-transform duration-300 ease-in-out"
+        onClick={() => {
+          onExploreClick('solutions');
+          setTimeout(() => scrollToSection('equipment-management'), 400);
+        }}
+      >
+        Explore Site & Equipment
+      </button>
+
+      <button 
+        className="px-8 py-3 rounded-full text-lg font-semibold shadow-lg bg-gradient-to-r from-blue-400 to-emerald-600 text-white hover:scale-105 hover:shadow-2xl transition-transform duration-300 ease-in-out"
+        onClick={() => {
+          onExploreClick('solutions');
+          setTimeout(() => scrollToSection('environment-management'), 400);
+        }}
+      >
+         Explore Environment
+      </button>
+    </div>
+  </div>
+</section>
+
+                    <ImpactSection />
+                    <ValuesSection />
+                    <OurStrengths />
+                </section>
+            );
+        }
+
+        // Solutions Page Component with nested tabs
+        function SolutionsPage({ activeSolutionTab, onSolutionTabClick }) {
+            const contentMap = {
+                utility: <UtilityManagement />,
+                equipment: <EquipmentManagementContent />,
+                environment: <EnvironmentMonitoring />,
+            };
+
+            return (
+                <section id="solutions-content">
+                    {/* Sub-tab navigation */}
+                    <div role="tablist" className="flex flex-wrap justify-center space-x-4 md:space-x-6 mb-8 md:mb-10 border-b border-gray-200">
+                        <button
+                            role="tab"
+                            aria-controls="utility-sub-content"
+                            onClick={() => onSolutionTabClick('utility')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSolutionTab === 'utility' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Smart Utility Management
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="equipment-sub-content"
+                            onClick={() => onSolutionTabClick('equipment')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSolutionTab === 'equipment' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Smart Site & Equipment Management
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="environment-sub-content"
+                            onClick={() => onSolutionTabClick('environment')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSolutionTab === 'environment' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Smart Environment Quality Monitoring
+                        </button>
+                    </div>
+
+                    {/* Sub-tab content display */}
+                    <div className="sub-tab-content active">{contentMap[activeSolutionTab]}</div>
+                </section>
+            );
+        }
+
+        
+        // Use Cases Page Component
+function UseCasesPage({ activeUseCasesTab, onUseCasesTabClick }) {
+  const contentMap = {
+    water: <WaterUseCasesContent />,
+    cement: <CementUseCasesContent />,
+  };
+
+  return (
+    <section id="use-cases-content">
+      <h2 className="flex items-center justify-center text-3xl md:text-4xl font-bold text-center mb-6 md:mb-8 text-gray-900">
+        Our Use Cases
+      </h2>
+
+      {/* Sub-tab navigation */}
+      <div
+        role="tablist"
+        className="flex flex-wrap justify-center space-x-4 md:space-x-6 mb-8 md:mb-10 border-b border-gray-200"
+      >
+        <button
+          role="tab"
+          aria-controls="water-use-cases-content"
+          onClick={() => onUseCasesTabClick("water")}
+          className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${
+            activeUseCasesTab === "water"
+              ? "tab-button active"
+              : "text-gray-500 hover:text-blue-600"
+          }`}
+        >
+          Remote Water Management
+        </button>
+        <button
+          role="tab"
+          aria-controls="cement-use-cases-content"
+          onClick={() => onUseCasesTabClick("cement")}
+          className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${
+            activeUseCasesTab === "cement"
+              ? "tab-button active"
+              : "text-gray-500 hover:text-blue-600"
+          }`}
+        >
+          Remote Cement Plant Monitoring
+        </button>
+      </div>
+
+      {/* Sub-tab content display */}
+      <div className="sub-tab-content active">
+        {contentMap[activeUseCasesTab]}
+      </div>
+    </section>
+  );
+}
+
+function WaterUseCasesContent() {
+  return (
+    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+      <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+        Remote Water Management in Urban and Rural Areas using IoT
+      </h3>
+      <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+        Our IoT-based solution for water management helps urban and rural utilities
+        to reduce non-revenue water (NRW) and ensure equitable supply. By deploying
+        IoT sensors, we can monitor water flow, pressure, and quality in real time.
+        This data is then used to detect leaks, manage supply, and predict demand
+        more accurately.
+      </p>
+      <ul className="list-disc list-inside space-y-2 text-gray-700 max-w-2xl mx-auto">
+        <li>
+          <strong>Real-time Monitoring:</strong> Track flow, pressure, and quality across the network.
+        </li>
+        <li>
+          <strong>Leak Detection:</strong> AI algorithms analyze data to quickly pinpoint potential leaks, reducing water loss.
+        </li>
+        <li>
+          <strong>Equitable Supply:</strong> Optimize water distribution based on real-time demand and consumption patterns.
+        </li>
+        <li>
+          <strong>Cost Savings:</strong> Reduce operational costs by minimizing water loss and optimizing pump schedules.
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+function CementUseCasesContent() {
+  return (
+    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+      <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+        Remote Cement Plant Monitoring using Digital Twin
+      </h3>
+      <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+        We create a Digital Twin of a cement plant, a virtual replica that mirrors
+        the physical assets and processes in real time. This allows for remote,
+        centralized monitoring and predictive maintenance, ensuring operational
+        efficiency and minimizing downtime.
+      </p>
+      <ul className="list-disc list-inside space-y-2 text-gray-700 max-w-2xl mx-auto">
+        <li>
+          <strong>Predictive Maintenance:</strong> The Digital Twin analyzes data from sensors on critical equipment
+          (e.g., kilns, crushers) to predict failures before they occur.
+        </li>
+        <li>
+          <strong>Operational Optimization:</strong> Simulate process changes in the Digital Twin to identify the most
+          efficient way to run the plant, reducing energy consumption and waste.
+        </li>
+        <li>
+          <strong>Remote Diagnostics:</strong> Technicians can perform remote diagnostics and troubleshooting, reducing
+          the need for on-site visits and improving response times.
+        </li>
+        <li>
+          <strong>Energy Efficiency:</strong> Monitor and optimize energy usage of each piece of equipment to
+          significantly reduce overall plant energy consumption.
+        </li>
+      </ul>
+    </section>
+  );
+}
+
+        
+        // Core Technologies Component
+        function CoreTechnologies() {
+            return (
+                <section className="py-12 bg-white rounded-3xl shadow-lg mb-12">
+                    <div className="container mx-auto px-4 text-center">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-900">Our Core Technologies</h2>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-8">
+                            <div className="flex flex-col items-center">
+                                <img src="assets/IOT Sensors.jpg" alt="IoT Sensors" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">IoT</h3>
+                                <p className="text-gray-700">Connecting devices for real-time data collection.</p>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                <img src="assets/Digital Twin.jpg" alt="Digital Twin" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">Digital Twin</h3>
+                                <p className="text-gray-700">Virtual replicas of assets for simulation & prediction.</p>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                <img src="assets/GIS.jpg" alt="GIS Mapping" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">GIS</h3>
+                                <p className="text-gray-700">Geospatial mapping & visualization.</p>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                <img src="assets/AI ANALYTICS.jpg" alt="AI Analytics" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">AI</h3>
+                                <p className="text-gray-700">Analytics & ML for predictive insights.</p>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                <img src="assets/DRONES.jpg" alt="Drones" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">Drones</h3>
+                                <p className="text-gray-700">Capture aerial data for surveying, inspection & security.</p>
+                            </div>
+                            <div className="flex flex-col items-center">
+                                <img src="assets/AR VR XR.jpg" alt="AR VR XR" className="rounded-xl shadow-md mb-4 w-full h-auto" />
+                                <h3 className="text-xl font-semibold mb-2">AR, VR, XR</h3>
+                                <p className="text-gray-700">Merge virtual & real-world insights.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // New Value Proposition Component (now Impact)
+        function ImpactSection() {
+            const valueDrivers = [
+                {
+                    title: "Money",
+                    benefit: "20% energy cost reduction, 12% utility bill savings.",
+                    details: "Real-time monitoring and predictive maintenance avoid breakdowns and excessive consumption, translating to direct cost savings for businesses and municipalities."
+                },
+                {
+                    title: "Time",
+                    benefit: "30–40% faster issue detection/resolution.",
+                    details: "Automated alerts, real-time analytics, and remote diagnostics slash downtime and accelerate operational fixes."
+                },
+                {
+                    title: "Manpower",
+                    benefit: "15–25% less manual effort.",
+                    details: "Automation, AI-powered scheduling, and IoT dashboards let staff focus on higher-value strategic tasks instead of routine checks and emergency repairs."
+                },
+                {
+                    title: "Energy",
+                    benefit: "20%+ savings via optimized operations.",
+                    details: "Intelligent grid management and equipment monitoring optimize use and spot inefficiency fast, supporting ambitious energy-reduction goals."
+                },
+                 {
+                    title: "Water Utility",
+                    benefit: "15% savings (~₹15–20 lakh/month)",
+                    details: ""
+                },
+                {
+                    title: "Industrial Plant",
+                    benefit: "20% cost reduction, energy spend cut by 20%",
+                    details: ""
+                }
+            ];
+            
+            return (
+                <section className="py-12 bg-white rounded-3xl shadow-lg mb-12">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-900">Impact</h2>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8 mb-12">
+                            {valueDrivers.map((driver, index) => (
+                                <div key={index} className="bg-gray-100 p-6 rounded-2xl shadow-md flex flex-col items-start">
+                                    <h3 className="text-xl font-extrabold text-blue-600 mb-2">{driver.title}</h3>
+                                    <p className="text-gray-900 font-semibold mb-2">{driver.benefit}</p>
+                                    <p className="text-gray-700 text-sm">{driver.details}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // New Values Section Component
+        function ValuesSection() {
+            const values = [
+                "Trust",
+                "Social Responsible",
+                "Sustainable Environment",
+                "Humane Approach",
+                "Preserve Nature",
+            ];
+
+            return (
+                <section className="py-12 bg-gray-100 rounded-3xl shadow-lg mb-12">
+                    <div className="container mx-auto px-4 text-center">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-8 text-gray-900">Values</h2>
+                        <div className="flex flex-wrap justify-center gap-4 md:gap-6">
+                            {values.map((value, index) => (
+                                <span key={index} className="bg-blue-600 text-white px-6 py-3 rounded-full font-medium text-lg shadow-md transition-transform transform hover:scale-105">
+                                    {value}
+                                </span>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // New Our Strengths Component
+        function OurStrengths() {
+            const strengths = [
+                {
+                    title: "ESG/Environment",
+                    benefit: "UN SDG compliance, water saving, carbon reduction.",
+                    details: "Dramatically reduced water loss, improved distribution efficiency, and lower carbon footprint. Digital transparency for ESG reporting and compliance."
+                },
+                {
+                    title: "Digital Transformation",
+                    benefit: "Scalable IoT+AI+GIS+Digital Twin.",
+                    details: "Upgrade existing assets and operations with modular, scalable solutions, ready for the next-gen smart city ecosystem."
+                }
+            ];
+            
+            return (
+                 <section className="py-12 bg-white rounded-3xl shadow-lg mb-12">
+                    <div className="container mx-auto px-4">
+                        <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-gray-900">Our Strengths</h2>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                            {strengths.map((strength, index) => (
+                                <div key={index} className="bg-gray-100 p-6 rounded-2xl shadow-md flex flex-col items-start">
+                                    <h3 className="text-xl font-extrabold text-blue-600 mb-2">{strength.title}</h3>
+                                    <p className="text-gray-900 font-semibold mb-2">{strength.benefit}</p>
+                                    <p className="text-gray-700 text-sm">{strength.details}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+
+        // Smart Utility Management Component with nested tabs
+        function UtilityManagement() {
+            const [activeSubTab, setActiveSubTab] = React.useState('water');
+
+            const contentMap = {
+                water: <WaterContent />,
+                energy: <EnergyContent />,
+                gas: <GasContent />,
+            };
+
+            return (
+                <section id="utility-management" className="py-8 md:py-10">
+                    <h2 className="flex items-center justify-center text-3xl md:text-4xl font-bold text-center mb-6 md:mb-8 text-gray-900">
+                        <svg className="h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9.75 17L9.75 14L21 3L14 10.25L17 10.25L9.75 17Z" />
+                        </svg>
+                        Smart Utility Management
+                    </h2>
+                    <h3 className="text-center text-lg max-w-4xl mx-auto mb-6">
+                        Intelligent Infrastructure for Water, Energy, and Gas
+                    </h3>
+                    {/* Sub-tab navigation */}
+                    <div role="tablist" className="flex justify-center space-x-4 md:space-x-6 mb-4 md:mb-6 border-b border-gray-200">
+                        <button
+                            role="tab"
+                            aria-controls="water-sub-content"
+                            onClick={() => setActiveSubTab('water')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'water' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Water
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="energy-sub-content"
+                            onClick={() => setActiveSubTab('energy')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'energy' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Energy
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="gas-sub-content"
+                            onClick={() => setActiveSubTab('gas')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'gas' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Gas
+                        </button>
+                    </div>
+
+                    {/* Sub-tab content display */}
+                    <div className="sub-tab-content active">{contentMap[activeSubTab]}</div>
+                </section>
+            );
+        }
+
+        // Water Management Content (SIWAM)
+        function WaterContent() {
+            const siwamFeatures = [
+                { title: "Real-Time Monitoring", desc: "Track water quality, quantity, flow, pressure, and infrastructure health with IoT sensors." },
+                { title: "GIS Visualization", desc: "Map networks, supply pockets, and inequities with geospatial integration (Variants 3 & 4)." },
+                { title: "AI Optimization", desc: "Leverage hydraulic modeling and analytics for leak detection and efficiency (Variant 4)." },
+                { title: "Digital Twin Integration", desc: "Real-time virtual replicas for predictive maintenance and optimization (Variants 2, 3 & 4)." },
+                { title: "Multi-Tenancy", desc: "Secure, isolated data environments for utilities, communities, and businesses." },
+                { title: "Scalable & Interoperable", desc: "Supports 1-100 sensors, MQTT/CoAP protocols, and KML/Shapefile formats." },
+            ];
+
+            const siwamVariants = [
+                {
+                    name: "Basic IoT",
+                    desc: "Essential IoT-based monitoring with centralized data visualization and alerting. Ideal for small utilities.",
+                    features: [
+                        "Sensors, dashboards, leak detection, FOTA updates",
+                    ],
+                },
+                {
+                    name: "IoT + Digital Twin + CCC",
+                    desc: "Extends Basic IoT with a real-time Digital Twin for predictive maintenance and optimization. Perfect for medium-scale operations.",
+                    features: [
+                        "Covers pumping stations, WTPs, reservoirs, predictive maintenance",
+                    ],
+                },
+                {
+                    name: "IoT + Digital Twin + GIS",
+                    desc: "Combines IoT and Digital Twin with GIS for spatial analytics and network mapping. Suited for large utilities.",
+                    features: [
+                        "Geospatial mapping, leak geotagging, route optimization",
+                    ],
+                },
+                {
+                    name: "Comprehensive AI Package",
+                    desc: "The full-suite solution, integrating all features with advanced AI for predictive insights and operational intelligence.",
+                    features: [
+                        "AI hydraulic modeling, demand forecasting, quality alerts",
+                    ],
+                },
+            ];
+
+            return (
+                <React.Fragment>
+                     <div className="container mx-auto px-4 py-8 md:py-10 text-center">
+                        <img src="assets/Smart Water Management.jpg " alt="Smart Water Management" className="rounded-xl shadow-md mb-8 w-full h-auto" />
+                        <h3 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">SIWAM: Smart Integrated Water Asset Management</h3>
+                        <p className="text-lg mb-8 max-w-3xl mx-auto">
+                            Transform water utility operations with a cutting-edge platform. Reduce unaccounted-for water (UFW) and non-revenue water (NRW), optimize distribution, and ensure equitable supply.
+                        </p>
+                    </div>
+                    
+                    <section className="py-10">
+                        <div className="container mx-auto px-4">
+                            <h3 className="text-3xl md:text-4xl font-bold text-center mb-8 text-gray-900">Key Features</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+                                {siwamFeatures.map((feature, index) => (
+                                    <div key={index} className="bg-white p-6 rounded-2xl shadow-md flex flex-col items-center text-center">
+                                        <h4 className="text-xl font-semibold mb-2">{feature.title}</h4>
+                                        <p className="text-gray-700">{feature.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="py-10 bg-gray-100">
+                        <div className="container mx-auto px-4">
+                            <h3 className="text-3xl md:text-4xl font-bold text-center mb-8 text-gray-900">SIWAM Solution Variants</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                                {siwamVariants.map((variant, index) => (
+                                    <div key={index} className="bg-white p-6 rounded-2xl shadow-md flex flex-col items-start">
+                                        <h4 className="text-xl font-bold text-blue-600 mb-2">{variant.name}</h4>
+                                        <p className="text-gray-700 mb-4">{variant.desc}</p>
+                                        <ul className="list-disc list-inside space-y-2 text-gray-600 text-sm">
+                                            {variant.features.map((feature, i) => (
+                                                <li key={i}>{feature}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </section>
+                </React.Fragment>
+            );
+        }
+
+        // Energy Management Content
+        function EnergyContent() {
+            return (
+                <div id="energy-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <img src="assets/Energy Monitoring.jpg" alt="Energy Monitoring" className="rounded-xl shadow-md mb-8 w-full h-auto" />
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">Smart Energy Management</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Our Ilonnati ESG solution provides comprehensive monitoring of energy consumption across various utility types, helping you achieve significant savings and improve efficiency.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Grid & Generator Monitoring</h4>
+                                <p className="text-gray-700">Monitor energy from grid power, wind, solar, battery storage, and backup generators to manage your entire energy ecosystem.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">LT Panel Monitoring</h4>
+                                <p className="text-gray-700">Get real-time data from Low Tension (LT) panels for overcurrent detection, voltage deviation, and power quality analysis.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Consumption & Cost Analysis</h4>
+                                <p className="text-gray-700">Track equipment-specific, division-wise, and specific energy consumption (energy per product) to identify savings opportunities.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Predictive Alerts</h4>
+                                <p className="text-gray-700">Receive policy-based configurable alerts for threshold breaches and trend deviations for proactive issue resolution.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // Gas Management Content
+        function GasContent() {
+            return (
+                <div id="gas-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <img src="assets/Gas Monitoring.jpg" alt="Gas Monitoring" className="rounded-xl shadow-md mb-8 w-full h-auto" />
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">Smart Gas Management</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Our solution provides real-time monitoring of gas flow and consumption, ensuring safety, efficiency, and accurate cost analysis for your operations.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Real-Time Flow Monitoring</h4>
+                                <p className="text-gray-700">Get precise, real-time data on gas flow and consumption to manage usage effectively.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Consumption Analysis</h4>
+                                <p className="text-gray-700">Generate detailed reports to analyze gas usage per department or equipment, helping with cost control and optimization.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // Equipment Management Content
+        function EquipmentManagementContent() {
+            const [activeSubTab, setActiveSubTab] = React.useState('site');
+
+            const contentMap = {
+                site: <SiteContent />,
+                equipment: <EquipmentContent />,
+                vehicle: <VehicleContent />,
+            };
+
+            return (
+                <section id="equipment-management" className="py-8 md:py-10">
+                    <h2 className="flex items-center justify-center text-3xl md:text-4xl font-bold text-center mb-6 md:mb-8 text-gray-900">
+                        <svg className="h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14v10m0-10l-9-5-9 5 9 5z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 14h12m-12 0l-9-5-9 5 9 5z" />
+                        </svg>
+                        Ilonnati Echo: Smart Site & Equipment Management
+                    </h2>
+                    <h3 className="text-center text-lg max-w-4xl mx-auto mb-6">
+                        Optimize Operations, Predict Performance
+                    </h3>
+                    {/* Sub-tab navigation */}
+                    <div role="tablist" className="flex justify-center space-x-4 md:space-x-6 mb-4 md:mb-6 border-b border-gray-200">
+                        <button
+                            role="tab"
+                            aria-controls="site-sub-content"
+                            onClick={() => setActiveSubTab('site')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'site' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Site
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="equipment-sub-content"
+                            onClick={() => setActiveSubTab('equipment')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'equipment' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Equipment
+                        </button>
+                        <button
+                            role="tab"
+                            aria-controls="vehicle-sub-content"
+                            onClick={() => setActiveSubTab('vehicle')}
+                            className={`py-3 px-4 text-base font-medium transition-colors duration-200 ${activeSubTab === 'vehicle' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Vehicle
+                        </button>
+                    </div>
+
+                    {/* Sub-tab content display */}
+                    <div className="sub-tab-content active">{contentMap[activeSubTab]}</div>
+                </section>
+            );
+        }
+
+        function SiteContent() {
+            return (
+                <div id="site-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">Smart Site Management</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Gain real-time visibility and proactive insights into your site operations.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">Digital Twin Simulations</h4>
+                                <p className="text-gray-700">Create real-time virtual replicas of your site for simulation and optimization.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">GIS Asset Mapping</h4>
+                                <p className="text-gray-700">Visualize your site assets on a geospatial map, tracking location and maintenance history.</p>
+                            </div>
+                            <div className="text-center bg-gray-50 p-6 rounded-2xl shadow-inner">
+                                <h4 className="font-bold text-xl mb-2">360-Degree Virtual Walk-Through</h4>
+                                <p className="text-gray-700">Conduct immersive, remote site inspections and reduce the need for on-site visits.</p>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        function EquipmentContent() {
+            const features = [
+                {
+                    title: "IoT Data Acquisition",
+                    desc: "Real-time monitoring of vibration, temperature, voltage, and current for critical machinery like pumps, motors, and HVAC systems."
+                },
+                {
+                    title: "AI Predictive Analytics",
+                    desc: "Leverage machine learning for anomaly detection and predictive maintenance, cutting maintenance costs by at least 20%."
+                },
+                {
+                    title: "Energy & Utilization Insights",
+                    desc: "Compare power consumption vs. rated capacity to identify inefficiencies and optimize energy usage."
+                },
+                {
+                    title: "Automated Alerts",
+                    desc: "Receive automated alerts and remote diagnostics to slash downtime and reduce manual maintenance effort by 15-25%."
+                },
+            ];
+            return (
+                <div id="equipment-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">Smart Equipment Management</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Gain real-time visibility and proactive insights into your critical machinery, enabling you to move from reactive repairs to predictive maintenance.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                            {features.map((feature, index) => (
+                                <div key={index} className="flex flex-col items-center bg-gray-50 p-6 rounded-2xl shadow-inner text-center">
+                                    <h4 className="font-bold text-xl mb-2">{feature.title}</h4>
+                                    <p className="text-gray-700">{feature.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        function VehicleContent() {
+            const features = [
+                {
+                    title: "Optimize Fleet Operations",
+                    desc: "Enhance vehicle safety and operational transparency."
+                },
+                {
+                    title: "Track Key Metrics",
+                    desc: "Monitor vehicle location, fuel consumption, and performance metrics."
+                },
+                {
+                    title: "AI-Driven Analytics",
+                    desc: "Use AI for route optimization and driver behavior analysis to reduce fuel costs and improve efficiency."
+                },
+                {
+                    title: "Regulatory Compliance",
+                    desc: "Ensure regulatory compliance with enhanced operational transparency."
+                },
+            ];
+            return (
+                <div id="vehicle-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">Smart Vehicle Monitoring</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Optimize fleet operations and enhance vehicle safety with real-time tracking and AI-driven insights.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-6">
+                            {features.map((feature, index) => (
+                                <div key={index} className="flex flex-col items-center bg-gray-50 p-6 rounded-2xl shadow-inner text-center">
+                                    <h4 className="font-bold text-xl mb-2">{feature.title}</h4>
+                                    <p className="text-gray-700">{feature.desc}</p>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+                </div>
+            );
+        }
+
+        // Environment Monitoring Component
+        function EnvironmentMonitoring() {
+            const [activeSubTab, setActiveSubTab] = React.useState('air');
+
+            const contentMap = {
+                air: <AirQualityContent />,
+                water: <WaterQualityContent />,
+                soil: <SoilContent />,
+                forestry: <ForestryContent />,
+                disasters: <DisasterContent />,
+                industrial: <IndustrialContent />,
+                mining: <MiningContent />,
+                cities: <SmartCitiesContent />,
+            };
+
+            return (
+                <section id="environment-management" className="py-8 md:py-10">
+                    <h2 className="flex items-center justify-center text-3xl md:text-4xl font-bold text-center mb-6 md:mb-8 text-gray-900">
+                        <svg className="h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6m-6 0v2a1 1 0 001 1h4a1 1 0 001-1v-2" />
+                        </svg>
+                        Smart Environment Quality Monitoring
+                    </h2>
+                    <h3 className="text-center text-lg max-w-4xl mx-auto mb-6">
+                        Guardian of a Sustainable World
+                    </h3>
+                    {/* Sub-tab navigation */}
+                    <div role="tablist" className="flex flex-wrap justify-center space-x-2 md:space-x-4 mb-4 md:mb-6 border-b border-gray-200">
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('air')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'air' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Air
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('water')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'water' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Water
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('soil')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'soil' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Soil
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('forestry')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'forestry' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Forestry
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('disasters')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'disasters' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Disasters
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('industrial')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'industrial' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Industrial
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('mining')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'mining' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Mining
+                        </button>
+                        <button
+                            role="tab" onClick={() => setActiveSubTab('cities')}
+                            className={`py-3 px-4 text-sm md:text-base font-medium transition-colors duration-200 ${activeSubTab === 'cities' ? 'tab-button active' : 'text-gray-500 hover:text-blue-600'}`}>
+                            Smart Cities
+                        </button>
+                    </div>
+
+                    {/* Sub-tab content display */}
+                    <div className="sub-tab-content active">{contentMap[activeSubTab]}</div>
+                </section>
+            );
+        }
+
+        function AirQualityContent() {
+            return (
+                <div id="air-quality-sub-content" role="tabpanel" className="sub-tab-content active">
+                    <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                        <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">🌬️ Air Quality Monitoring</h3>
+                        <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                            Monitor and manage air quality with a comprehensive, integrated solution. Our approach combines IoT, GIS, AI, and Digital Twin for real-time insights and predictive analysis.
+                        </p>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto mt-8">
+  {/* Parameters Monitored */}
+  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+    <h4 className="text-xl font-semibold text-blue-700 mb-3">Parameters Monitored</h4>
+    <p className="text-gray-700 leading-relaxed">
+      PM2.5, PM10, NOx, SO₂, CO₂, VOCs, and noise.
+    </p>
+  </div>
+
+  {/* Our Approach */}
+  <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+    <h4 className="text-xl font-semibold text-blue-700 mb-3">Our Approach</h4>
+    <p className="text-gray-700 leading-relaxed">
+      IoT sensors map pollution hotspots with GIS, AI predicts AQI, 
+      and Digital Twin simulates city-wide air quality scenarios.
+    </p>
+  </div>
+</div>
+                    </section>
+                </div>
+            );
+        }
+
+      function WaterQualityContent() {
+    return (
+        <div id="water-quality-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    💧 Water Quality & Resources
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    From drinking water to industrial wastewater, our solutions provide real-time insights for better management.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    
+                    {/* Parameters Monitored */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">Parameters Monitored</h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            pH, turbidity, dissolved oxygen, BOD, COD, heavy metals, and flow rates.
+                        </p>
+                    </div>
+
+                    {/* Our Approach */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">Our Approach</h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            Smart water probes, GIS watershed mapping, AI anomaly detection, 
+                            Digital Twin plant simulation, and drone monitoring for algal blooms.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+function SoilContent() {
+    return (
+        <div id="soil-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    🏞️ Soil, Agriculture & Land Health
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Enhance agricultural productivity and monitor land health with our integrated solutions.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    
+                    {/* Parameters Monitored */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">Parameters Monitored</h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            Soil moisture, salinity, NPK content, contamination, and compaction.
+                        </p>
+                    </div>
+
+                    {/* Our Approach */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">Our Approach</h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            Smart soil sensors, GIS mapping, AI for crop yield prediction, 
+                            Digital Twin for farm modeling, and drones for precision surveys.
+                        </p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+} 
+        
+       function ForestryContent() {
+    return (
+        <div id="forestry-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    🌱 Forestry & Green Cover
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Monitor and manage green cover and forest health to support urban and rural afforestation efforts.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+
+                    {/* Parameters Monitored */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">
+                         Parameters Monitored
+                        </h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            Vegetation health, canopy density, biodiversity, and carbon sequestration.
+                        </p>
+                    </div>
+
+                    {/* Our Approach */}
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">
+                            Our Approach
+                        </h4>
+                        <p className="text-gray-700 leading-relaxed">
+                            IoT microclimate sensors, GIS for green cover mapping, 
+                            AI for tree health analytics, Digital Twin for ecosystem modeling, 
+                            and drones for large-area surveys.
+                        </p>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function DisasterContent() {
+    return (
+        <div id="disasters-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    🌊 Landslides, Floods & Ice Coverage
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Leverage our solutions for early warning systems and disaster resilience planning.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Parameters Monitored</h4>
+                        <p className="text-gray-700">Ground movement, slope stability, flood levels, and snow/ice cover.</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3">Our Approach</h4>
+                        <p className="text-gray-700">IoT sensors and gauges, GIS hazard mapping, AI-powered early warnings, and Digital Twin disaster response simulations.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function IndustrialContent() {
+    return (
+        <div id="industrial-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    🏭 Industrial & Workplace Safety
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Improve occupational safety in manufacturing and chemical processing with real-time monitoring and predictive analytics.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Parameters Monitored</h4>
+                        <p className="text-gray-700">Gas leaks, vibration, noise, air quality, and worker exposure levels.</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Our Approach</h4>
+                        <p className="text-gray-700">IoT detectors & wearables, GIS risk mapping, AI predictive analytics, and Digital Twin asset-level simulations.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function MiningContent() {
+    return (
+        <div id="mining-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    ⛏️ Mining & Extractive Environments
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Ensure safety and compliance in mining operations with real-time monitoring of key environmental factors.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Parameters Monitored</h4>
+                        <p className="text-gray-700">Dust, groundwater contamination, slope stability, and tailings dam safety.</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Our Approach</h4>
+                        <p className="text-gray-700">IoT sensors, GIS boundary mapping, AI risk analysis, Digital Twin mining ops, and drones for erosion & dust plume monitoring.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+
+function SmartCitiesContent() {
+    return (
+        <div id="smart-cities-sub-content" role="tabpanel" className="sub-tab-content active">
+            <section className="bg-white rounded-3xl p-6 md:p-8 shadow-lg mb-6 md:mb-8">
+                <h3 className="text-2xl md:text-3xl font-bold text-blue-600 mb-4 text-center">
+                    🏙️ Smart Cities & Human Environment
+                </h3>
+                <p className="text-center text-lg max-w-4xl mx-auto mb-6">
+                    Enhance livability and efficiency in urban environments with intelligent solutions for traffic, waste, and more.
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Parameters Monitored</h4>
+                        <p className="text-gray-700">Waste fill levels, traffic congestion, noise, and livability indices.</p>
+                    </div>
+                    <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-300">
+                        <h4 className="text-xl font-semibold text-blue-700 mb-3"> Our Approach</h4>
+                        <p className="text-gray-700">IoT-enabled smart bins, GIS service zoning, AI for traffic optimization, and city-scale Digital Twins for urban planning.</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+    );
+}
+
+        
+
+        // Contact Section
+        function ContactUs() {
+            return (
+                <section id="contact" className="py-20 bg-gray-50">
+                    <div class="container mx-auto px-4">
+                        <h2 class="flex items-center justify-center text-3xl md:text-4xl font-bold text-center mb-12 text-gray-900">
+                             <svg className="h-8 w-8 text-blue-600 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                            Get in Touch
+                        </h2>
+                        <div class="flex flex-col md:flex-row justify-center gap-8 items-stretch max-w-5xl mx-auto">
+                            <div class="flex-1 bg-white p-8 rounded-2xl shadow-lg">
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 text-center">Marketing Office Address</h3>
+                                <div class="text-center mb-6">
+                                    <p class="text-gray-800 font-medium">1st floor, DWARAKA CENTRAL, Plot no. 57, Hitech City Rd, VIP Hills, Jaihind Enclave, Madhapur, Hyderabad, Telangana 500081</p>
+                                </div>
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 text-center">Registered Office Address</h3>
+                                <div class="text-center mb-6">
+                                    <p class="text-gray-800 font-medium">Door No. 1-72/S/71, Sree Devi Cooperative Housing Society, Nagarjuna Enclave, Miyapur, Hyderabad, Telangana, India - 500049</p>
+                                    <p class="font-semibold text-gray-800 mt-4">Dr. Mahender Kondapalkala: +91 92465 66666</p>
+                                    <p class="text-gray-800">Email: <a href="mailto:cgo@ilonnatiinnovations.com" class="text-blue-600 hover:underline">cgo@ilonnatiinnovations.com</a></p>
+                                </div>
+                                <div class="w-full h-80 rounded-lg overflow-hidden shadow-md">
+                                    {/* Placeholder for Google Map Embed */}
+                                    <iframe
+                                        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3806.273752538188!2d78.38466837500138!3d17.44755108346061!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3bc910a9159981e7%3A0x892a0614ac18090!2sDWARAKA%20CENTRAL%2C%201st%20Floor%2C%20Plot%20no.%2057%2C%20Hitech%20City%20Rd%2C%20VIP%20Hills%2C%20Jaihind%20Enclave%2C%20Madhapur%2C%20Hyderabad%2C%20Telangana%20500081%2C%20India!5e0!3m2!1sen!2sus!4v1691234567890!5m2!1sen!2sus"
+                                        width="100%"
+                                        height="100%"
+                                        style={{ border: 0 }}
+                                        allowFullScreen=""
+                                        loading="lazy"
+                                        referrerPolicy="no-referrer-when-downgrade"
+                                    ></iframe>
+                                </div>
+                            </div>
+                            <div class="flex-1 bg-white p-8 rounded-2xl shadow-lg">
+                                <h3 class="text-xl md:text-2xl font-bold text-gray-800 mb-4 text-center">Get in Touch</h3>
+                                <form>
+                                    <div class="mb-6"><label for="name" class="block text-gray-700 font-medium mb-2">Full Name</label><input type="text" id="name" name="name" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="Your Name" required /></div>
+                                    <div class="mb-6"><label for="email" class="block text-gray-700 font-medium mb-2">Email Address</label><input type="email" id="email" name="email" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="your.email@example.com" required /></div>
+                                    <div class="mb-6"><label for="mobile" class="block text-gray-700 font-medium mb-2">Mobile Number</label><input type="tel" id="mobile" name="mobile" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="Your Mobile Number" required /></div>
+                                    <div class="mb-6"><label for="message" class="block text-gray-700 font-medium mb-2">Message</label><textarea id="message" name="message" rows="4" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-shadow" placeholder="Tell us about your project or inquiry..." required></textarea></div>
+                                    <button type="submit" class="w-full bg-blue-600 text-white px-6 py-3 rounded-full font-bold text-lg hover:bg-blue-700 transition-colors duration-200">Send Message</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        }
+
+        // Footer Component
+        function Footer() {
+            return (
+                <footer className="bg-gray-900 text-white py-8 mt-auto">
+                    <div className="container mx-auto px-4 text-center">
+                        <p>© 2024 Ilonnati Innovations Private Limited. All rights reserved.</p>
+                    </div>
+                </footer>
+            );
+        }
+
+        // Render the main App component
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
